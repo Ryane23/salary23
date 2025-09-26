@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Director Dashboard - PayrollPro</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg class="sidebar-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7h20L12 2z"/>
+                        <path d="M17 21v-8H7v8"/>
+                        <path d="M2 7v12h20V7"/>
+                    </svg>
+                    <h2>PayrollPro</h2>
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar-nav">
+                <!-- Payroll Management -->
+                <div class="nav-group">
+                    <div class="nav-group-title">Payroll Management</div>
+                    <a href="#payroll-validation" class="nav-item active" data-section="payroll-validation">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M9 12l2 2 4-4"/>
+                            <path d="M21 12c-1 0-3-1-3-3s2-3 3-3 3 1 3 3-2 3-3 3"/>
+                            <path d="M3 12c1 0 3-1 3-3s-2-3-3-3-3 1-3 3 2 3 3 3"/>
+                        </svg>
+                        Payroll Validation
+                    </a>
+                    <a href="#payment-processing" class="nav-item" data-section="payment-processing">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                        Payment Processing
+                    </a>
+                </div>
+
+                <!-- Reports & Analytics -->
+                <div class="nav-group">
+                    <div class="nav-group-title">Reports & Analytics</div>
+                    <a href="#company-analytics" class="nav-item" data-section="company-analytics">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        Company Analytics
+                    </a>
+                    <a href="#all-employees" class="nav-item" data-section="all-employees">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        All Employees
+                    </a>
+                    <a href="#payslip-management" class="nav-item" data-section="payslip-management">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        Payslip Management
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h1 class="topbar-title" id="page-title">Payroll Validation</h1>
+                </div>
+                
+                <div class="topbar-right">
+                    <!-- Company Balance Display -->
+                    <div class="balance-display">
+                        <span class="balance-label">Company Balance:</span>
+                        <span class="balance-amount" id="company-balance">$0.00</span>
+                    </div>
+
+                    <!-- Notifications -->
+                    <div class="notifications">
+                        <button class="notification-btn" onclick="toggleNotifications()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span class="notification-badge" id="notification-count">0</span>
+                        </button>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="user-menu">
+                        <button class="user-btn" onclick="toggleUserMenu()">
+                            <div class="user-info">
+                                <div class="user-avatar" id="user-avatar">DR</div>
+                                <div class="user-details">
+                                    <div class="user-name" id="user-name">Loading...</div>
+                                    <div class="user-department" id="user-role">Loading...</div>
+                                </div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <polyline points="6,9 12,15 18,9"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Payroll Validation Section -->
+                <section id="payroll-validation-section" class="content-section active">
+                    <div class="page-header">
+                        <h2 class="page-title">Payroll Validation</h2>
+                        <p class="page-subtitle">Review and approve payroll submissions from HR departments</p>
+                    </div>
+
+                    <!-- Pending Approvals -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Pending Payroll Approvals</h3>
+                            <button class="btn btn-secondary" onclick="refreshPendingPayrolls()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="23,4 23,10 17,10"/>
+                                    <polyline points="1,20 1,14 7,14"/>
+                                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64l1.27 1.27m-.01 10.18A9 9 0 0 0 18.36 18.36l-1.27-1.27"/>
+                                </svg>
+                                Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="pending-payrolls-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Submission ID</th>
+                                            <th>Department</th>
+                                            <th>Period</th>
+                                            <th>Employee Count</th>
+                                            <th>Total Amount</th>
+                                            <th>Submitted By</th>
+                                            <th>Date Submitted</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Pending payroll data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Payment Processing Section -->
+                <section id="payment-processing-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Payment Processing</h2>
+                        <p class="page-subtitle">Process approved payroll payments</p>
+                    </div>
+
+                    <!-- Company Balance Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Company Balance Overview</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="balance-overview">
+                                <div class="balance-item">
+                                    <span class="balance-label">Current Balance:</span>
+                                    <span class="balance-value" id="current-balance">$0.00</span>
+                                </div>
+                                <div class="balance-item">
+                                    <span class="balance-label">Pending Payrolls:</span>
+                                    <span class="balance-value" id="pending-amount">$0.00</span>
+                                </div>
+                                <div class="balance-item">
+                                    <span class="balance-label">Available Balance:</span>
+                                    <span class="balance-value" id="available-balance">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Company Analytics Section -->
+                <section id="company-analytics-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Company Analytics</h2>
+                        <p class="page-subtitle">Company-wide performance and financial analytics</p>
+                    </div>
+
+                    <!-- Key Metrics -->
+                    <div class="analytics-grid">
+                        <div class="metric-card">
+                            <div class="metric-content">
+                                <div class="metric-label">Total Employees</div>
+                                <div class="metric-value" id="total-employees-metric">0</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-content">
+                                <div class="metric-label">Monthly Payroll</div>
+                                <div class="metric-value" id="monthly-payroll-metric">$0.00</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-content">
+                                <div class="metric-label">Average Salary</div>
+                                <div class="metric-value" id="average-salary-metric">$0.00</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-content">
+                                <div class="metric-label">YTD Expenses</div>
+                                <div class="metric-value" id="ytd-expenses-metric">$0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- All Employees Section -->
+                <section id="all-employees-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">All Employees</h2>
+                        <p class="page-subtitle">Company-wide employee overview</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Employee Directory</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="all-employees-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee ID</th>
+                                            <th>Name</th>
+                                            <th>Department</th>
+                                            <th>Position</th>
+                                            <th>Base Salary</th>
+                                            <th>Hire Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- All employees data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Payslip Management Section -->
+                <section id="payslip-management-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Payslip Management</h2>
+                        <p class="page-subtitle">Download and manage employee payslips</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Generated Payslips</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="payslips-management-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Department</th>
+                                            <th>Period</th>
+                                            <th>Net Salary</th>
+                                            <th>Generated Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Payslips data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Menu Dropdown -->
+    <div id="user-dropdown" class="user-dropdown hidden">
+        <div class="user-dropdown-header">
+            <div class="user-info">
+                <div class="user-name" id="user-name">Director</div>
+                <div class="user-role" id="user-role">Executive</div>
+            </div>
+        </div>
+        <div class="user-dropdown-menu">
+            <a href="#" class="dropdown-item" onclick="logout()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16,17 21,12 16,7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/frontend/js/main.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentSection = 'payroll-validation';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            try {
+                // Load user profile
+                currentUser = await loadUserProfile(token);
+                if (currentUser.role !== 'director') {
+                    window.location.href = '/login.html';
+                    return;
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showMessage('Failed to load dashboard. Please try again.', 'error');
+            }
+        });
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            const section = document.getElementById(sectionName + '-section');
+            if (section) {
+                section.classList.add('active');
+            }
+
+            // Add active class to clicked nav item
+            const navItem = document.querySelector(`[data-section="${sectionName}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+            }
+
+            // Update page title
+            const titles = {
+                'payroll-validation': 'Payroll Validation',
+                'payment-processing': 'Payment Processing',
+                'company-analytics': 'Company Analytics',
+                'all-employees': 'All Employees',
+                'payslip-management': 'Payslip Management'
+            };
+            document.getElementById('page-title').textContent = titles[sectionName] || 'Dashboard';
+
+            currentSection = sectionName;
+            loadSectionData(sectionName);
+        }
+
+        // Add event listeners for navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const section = this.getAttribute('data-section');
+                showSection(section);
+            });
+        });
+
+        function loadSectionData(section) {
+            switch(section) {
+                case 'payroll-validation':
+                    loadPendingPayrolls();
+                    break;
+                case 'payment-processing':
+                    loadApprovedPayrolls();
+                    break;
+                case 'company-analytics':
+                    loadCompanyAnalytics();
+                    break;
+                case 'all-employees':
+                    loadAllEmployees();
+                    break;
+                case 'payslip-management':
+                    loadPayslipManagement();
+                    break;
+            }
+        }
+
+        // UI Helper functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function toggleNotifications() {
+            // Implementation for notifications dropdown
+            console.log('Toggle notifications');
+        }
+
+        function updateUserInfo(user) {
+            document.getElementById('user-name').textContent = user.full_name || user.username;
+            document.getElementById('user-role').textContent = user.role_display || 'Director';
+            document.getElementById('user-avatar').textContent = (user.first_name?.[0] || 'D') + (user.last_name?.[0] || 'R');
+        }
+
+        function showMessage(message, type = 'info') {
+            // Create and show toast message
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+
+        function refreshPendingPayrolls() {
+            loadPendingPayrolls();
+            showMessage('Payroll data refreshed', 'success');
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/login.html';
+        }
+
+        // API integration placeholders (will be implemented with backend integration)
+        async function loadUserProfile(token) {
+            return {
+                username: 'director',
+                role: 'director',
+                full_name: 'Director Name',
+                role_display: 'Executive Director'
+            };
+        }
+
+        async function loadCompanyBalance() {
+            // Update balance display
+            document.getElementById('company-balance').textContent = '$500,000.00';
+            document.getElementById('current-balance').textContent = '$500,000.00';
+            document.getElementById('pending-amount').textContent = '$45,000.00';
+            document.getElementById('available-balance').textContent = '$455,000.00';
+        }
+
+        async function loadPendingPayrolls() {
+            console.log('Loading pending payrolls...');
+        }
+
+        async function loadApprovedPayrolls() {
+            console.log('Loading approved payrolls...');
+        }
+
+        async function loadCompanyAnalytics() {
+            console.log('Loading company analytics...');
+        }
+
+        async function loadAllEmployees() {
+            console.log('Loading all employees...');
+        }
+
+        async function loadPayslipManagement() {
+            console.log('Loading payslip management...');
+        }
+    </script>
+</body>
+</html>

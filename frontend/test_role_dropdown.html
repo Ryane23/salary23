@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Dropdown Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        .form-group { margin: 20px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #007cba; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
+        button:hover { background: #005a85; }
+        .message { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Role Dropdown Test</h1>
+    <p>This page tests if the role dropdown functionality is working correctly.</p>
+    
+    <form id="test-form">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" value="hr_user" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" value="hr123" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="role">Role:</label>
+            <select id="role" name="role" required>
+                <option value="">Select your role</option>
+                <option value="admin">Admin</option>
+                <option value="hr">HR Manager</option>
+                <option value="director">Director</option>
+            </select>
+        </div>
+        
+        <button type="submit">Test Login</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 4px;">
+        <h3>Quick Tests:</h3>
+        <button onclick="testDropdownValues()">Test Dropdown Values</button>
+        <button onclick="testValidLogin()">Test Valid HR Login</button>
+        <button onclick="testInvalidLogin()">Test Invalid Role Match</button>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="message ${type}">${message}</div>`;
+        }
+        
+        function showTestResult(message, type = 'info') {
+            const testDiv = document.getElementById('test-results');
+            testDiv.innerHTML += `<div class="message ${type}">${message}</div>`;
+        }
+        
+        function clearTestResults() {
+            document.getElementById('test-results').innerHTML = '';
+        }
+        
+        async function testLogin(username, password, role) {
+            try {
+                const response = await fetch('/users/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password, role })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    return {
+                        success: true,
+                        message: `Login successful! User: ${data.data.user.username} (${data.data.user.role})`,
+                        data: data
+                    };
+                } else {
+                    return {
+                        success: false,
+                        message: data.message || `HTTP ${response.status}: ${response.statusText}`,
+                        status: response.status
+                    };
+                }
+            } catch (error) {
+                return {
+                    success: false,
+                    message: `Network error: ${error.message}`,
+                    status: 0
+                };
+            }
+        }
+        
+        document.getElementById('test-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            if (!role) {
+                showMessage('Please select a role!', 'error');
+                return;
+            }
+            
+            showMessage('Testing login...', 'info');
+            
+            const result = await testLogin(username, password, role);
+            
+            if (result.success) {
+                showMessage(result.message, 'success');
+            } else {
+                showMessage(result.message, 'error');
+            }
+        });
+        
+        function testDropdownValues() {
+            clearTestResults();
+            const dropdown = document.getElementById('role');
+            const options = dropdown.options;
+            
+            showTestResult('🔍 Testing dropdown values:', 'info');
+            for (let i = 0; i < options.length; i++) {
+                const option = options[i];
+                showTestResult(`Option ${i}: value="${option.value}" text="${option.text}"`, 'info');
+            }
+            
+            // Test selection
+            dropdown.value = 'hr';
+            if (dropdown.value === 'hr') {
+                showTestResult('✅ Dropdown value assignment works!', 'success');
+            } else {
+                showTestResult('❌ Dropdown value assignment failed!', 'error');
+            }
+        }
+        
+        async function testValidLogin() {
+            clearTestResults();
+            showTestResult('🧪 Testing valid HR login...', 'info');
+            
+            const result = await testLogin('hr_user', 'hr123', 'hr');
+            
+            if (result.success) {
+                showTestResult('✅ ' + result.message, 'success');
+            } else {
+                showTestResult('❌ ' + result.message, 'error');
+            }
+        }
+        
+        async function testInvalidLogin() {
+            clearTestResults();
+            showTestResult('🧪 Testing invalid role match (admin user with hr role)...', 'info');
+            
+            const result = await testLogin('admin', 'admin123', 'hr');
+            
+            if (!result.success && result.status === 403) {
+                showTestResult('✅ Correctly blocked invalid role match: ' + result.message, 'success');
+            } else if (result.success) {
+                showTestResult('❌ Should have blocked invalid role match!', 'error');
+            } else {
+                showTestResult('⚠️ Unexpected result: ' + result.message, 'error');
+            }
+        }
+        
+        // Auto-test on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                showMessage('Page loaded! Dropdown functionality should be working.', 'success');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

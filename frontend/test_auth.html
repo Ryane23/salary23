@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Test</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Authentication Test</h1>
+        
+        <div class="test-section">
+            <h2>Login Test</h2>
+            <input type="text" id="username" placeholder="Username" value="admin">
+            <input type="password" id="password" placeholder="Password" value="admin123">
+            <button onclick="testLogin()">Test Login</button>
+            <div id="login-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Profile Test</h2>
+            <button onclick="testProfile()">Test Profile</button>
+            <div id="profile-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Storage Info</h2>
+            <button onclick="showStorage()">Show Storage</button>
+            <button onclick="clearStorage()">Clear Storage</button>
+            <div id="storage-result"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('login-result');
+            
+            try {
+                resultDiv.innerHTML = '<p>Testing login...</p>';
+                
+                const response = await fetch('/users/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // Store tokens properly
+                    localStorage.setItem('access_token', data.data.access);
+                    localStorage.setItem('refresh_token', data.data.refresh);
+                    localStorage.setItem('user_data', JSON.stringify(data.data.user));
+                    
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Login Successful!</h3>
+                            <p><strong>User:</strong> ${data.data.user.username}</p>
+                            <p><strong>Role:</strong> ${data.data.user.role}</p>
+                            <p><strong>Token:</strong> ${data.data.access.substring(0, 50)}...</p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.message || 'Login failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Login Failed</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function testProfile() {
+            const resultDiv = document.getElementById('profile-result');
+            const token = localStorage.getItem('access_token');
+            
+            if (!token) {
+                resultDiv.innerHTML = '<div class="error">❌ No token found. Please login first.</div>';
+                return;
+            }
+            
+            try {
+                resultDiv.innerHTML = '<p>Testing profile...</p>';
+                
+                const response = await fetch('/users/profile/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Profile Retrieved!</h3>
+                            <p><strong>Username:</strong> ${data.data.user.username}</p>
+                            <p><strong>Email:</strong> ${data.data.user.email || 'N/A'}</p>
+                            <p><strong>Role:</strong> ${data.data.user.role}</p>
+                            <p><strong>Department:</strong> ${data.data.user.department || 'N/A'}</p>
+                            <p><strong>Status:</strong> ${data.data.user.is_active ? 'Active' : 'Inactive'}</p>
+                        </div>
+                    `;
+                } else {
+                    throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Profile Failed</h3>
+                        <p>${error.message}</p>
+                        <p><strong>Response Status:</strong> ${error.status || 'Unknown'}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function showStorage() {
+            const resultDiv = document.getElementById('storage-result');
+            const token = localStorage.getItem('access_token');
+            const userData = localStorage.getItem('user_data');
+            const refreshToken = localStorage.getItem('refresh_token');
+            
+            resultDiv.innerHTML = `
+                <div class="info">
+                    <h3>📋 Storage Contents</h3>
+                    <p><strong>Access Token:</strong> ${token ? token.substring(0, 50) + '...' : 'None'}</p>
+                    <p><strong>Refresh Token:</strong> ${refreshToken ? refreshToken.substring(0, 50) + '...' : 'None'}</p>
+                    <p><strong>User Data:</strong> ${userData || 'None'}</p>
+                </div>
+            `;
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            document.getElementById('storage-result').innerHTML = '<div class="success">✅ Storage cleared</div>';
+        }
+    </script>
+
+    <style>
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .test-section h2 { margin-top: 0; }
+        input, button { margin: 5px; padding: 10px; }
+        input[type="text"], input[type="password"] { width: 200px; }
+        button { background: #007cba; color: white; border: none; cursor: pointer; border-radius: 4px; }
+        button:hover { background: #005a85; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; padding: 10px; border-radius: 4px; margin: 10px 0; }
+    </style>
+</body>
+</html>

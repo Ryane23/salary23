@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard - PayrollPro</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <!-- Tailwind CSS CDN (utility-first styling for new analytics layout) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Styles from your original HTML --- */
+        .employee-info { display: flex; flex-direction: column; gap: 4px; }
+        .employee-name { font-weight: 500; color: #1f2937; }
+        .employee-email { font-size: 0.875rem; color: #6b7280; }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; }
+        .status-badge.active { background-color: #d1fae5; color: #065f46; }
+        .status-badge.inactive { background-color: #fef3c7; color: #92400e; }
+        .status-badge.terminated { background-color: #fee2e2; color: #991b1b; }
+        .btn-sm { padding: 6px 12px; font-size: 0.875rem; margin-right: 4px; }
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 6px; color: white; font-weight: 500; z-index: 1000; min-width: 250px; }
+        .toast-success { background-color: #10b981; }
+        .toast-error { background-color: #ef4444; }
+        .toast-info { background-color: #3b82f6; }
+        /* Skeleton placeholder */
+        .dash-skel { width:100%; height:18px; border-radius:4px; background: linear-gradient(90deg,#e5e7eb 0%, #f3f4f6 40%, #e5e7eb 80%); background-size:200% 100%; animation: skel 1.15s ease-in-out infinite; }
+        @keyframes skel { 0%{background-position:0 0;} 100%{background-position:-200% 0;} }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg class="sidebar-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7h20L12 2z"/>
+                        <path d="M17 21v-8H7v8"/>
+                        <path d="M2 7v12h20V7"/>
+                    </svg>
+                    <h2>PayrollPro</h2>
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <div class="nav-group-title">Employee Management</div>
+                    <a href="#employees" class="nav-item active" data-section="employees">Employee Records</a>
+                    <a href="#employee-analytics" class="nav-item" data-section="employee-analytics">Analytics</a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Payroll</div>
+                    <a href="#payroll-rules" class="nav-item" data-section="payroll-rules">Payroll Rules</a>
+                    <a href="#payroll-preparation" class="nav-item" data-section="payroll-preparation">Prepare Payroll</a>
+                    <a href="#payroll-history" class="nav-item" data-section="payroll-history">Payroll History</a>
+                </div>
+                <div class="nav-group">
+                    <div class="nav-group-title">Documents</div>
+                    <a href="#payslips" class="nav-item" data-section="payslips">Payslips</a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <h1 class="topbar-title" id="page-title">Employee Records</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search employees..." oninput="searchEmployees(this.value)">
+                    </div>
+                    <div class="user-menu">
+                        <button class="user-btn" onclick="toggleUserMenu()">
+                            <div class="user-info">
+                                <div class="user-avatar" id="user-avatar">HR</div>
+                                <div class="user-details">
+                                    <div class="user-name" id="user-name">HR Manager</div>
+                                    <div class="user-department" id="user-role">Human Resources</div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Employees Section -->
+            <section id="employees-section" class="content-section active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Employee List</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openEmployeeModal()">Add Employee</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="employees-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Position</th>
+                                        <th>Base Salary</th>
+                                        <th>Hire Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payroll Rules Section -->
+            <section id="payroll-rules-section" class="content-section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payroll Rules</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openRulesModal()">Edit Rules</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="rules-table">
+                                <thead>
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>Absence Penalty (%)</th>
+                                        <th>Performance Bonus (%)</th>
+                                        <th>Overtime Rate</th>
+                                        <th>Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prepare Payroll Section -->
+            <section id="payroll-preparation-section" class="content-section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Prepare Payroll</h3>
+                        <div class="form-row">
+                            <select id="month-select">
+                                <option value="">Select Month</option>
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                            <input type="number" id="year-select" placeholder="Year" min="2020" max="2030">
+                            <button class="btn btn-primary btn-sm" onclick="loadPayrollPreparation()">Load Data</button>
+                            <button class="btn btn-success btn-sm" onclick="submitPayrollData()" id="submit-btn" disabled>Submit to Director</button>
+                        </div>
+                        <div class="quick-create" style="margin-top:12px; background:#f9fafb; padding:12px; border-radius:8px;">
+                            <h4 style="margin:0 0 8px;font-size:0.95rem;">Quick Payroll Entry</h4>
+                            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end;">
+                                <select id="payroll-employee-select" style="flex:1; min-width:140px;">
+                                    <option value="">Employee</option>
+                                </select>
+                                <input id="payroll-month" type="number" min="1" max="12" placeholder="Month" style="width:80px;" />
+                                <input id="payroll-year" type="number" min="2020" max="2030" placeholder="Year" style="width:90px;" />
+                                <input id="payroll-base-salary" type="number" step="0.01" placeholder="Base" style="width:90px;" />
+                                <input id="payroll-bonuses" type="number" step="0.01" placeholder="Bonus" style="width:90px;" />
+                                <input id="payroll-deductions" type="number" step="0.01" placeholder="Deduct" style="width:90px;" />
+                                <input id="payroll-overtime-hours" type="number" step="0.01" placeholder="OT Hrs" style="width:80px;" />
+                                <input id="payroll-overtime-amount" type="number" step="0.01" placeholder="OT Amt" style="width:90px;" />
+                                <button class="btn btn-primary btn-sm" onclick="createPayrollFromForm()">Add Payroll</button>
+                            </div>
+                            <p style="margin:6px 0 0; font-size:0.7rem; color:#555;">Creates draft payroll via /payroll/payroll/ API (gross/net auto-calculated).</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="preparation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Base Salary</th>
+                                        <th>Bonuses</th>
+                                        <th>Overtime Hours</th>
+                                        <th>Overtime Amount</th>
+                                        <th>Deductions</th>
+                                        <th>Gross Salary</th>
+                                        <th>Net Salary</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="summary-card">
+                            <h4>Summary</h4>
+                            <p>Total Employees: <span id="total-employees">0</span></p>
+                            <p>Total Gross: <span id="total-gross">$0.00</span></p>
+                            <p>Total Deductions: <span id="total-deductions">$0.00</span></p>
+                            <p>Net Payroll: <span id="net-payroll">$0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payroll History Section -->
+            <section id="payroll-history-section" class="content-section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payroll History</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Submission ID</th>
+                                        <th>Department</th>
+                                        <th>Month/Year</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Submitted By</th>
+                                        <th>Reviewed By</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payslips Section -->
+            <section id="payslips-section" class="content-section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Payslips</h3>
+                        <button class="btn btn-primary btn-sm" onclick="generateAllPayslips()">Generate All Payslips</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table class="table" id="payslips-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Month/Year</th>
+                                        <th>Gross Salary</th>
+                                        <th>Net Salary</th>
+                                        <th>Generated Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section (Enhanced with Tailwind + Chart.js) -->
+            <section id="employee-analytics-section" class="content-section hidden">
+                <div class="w-full mx-auto">
+                    <div class="mb-6 flex items-center justify-between">
+                        <h3 class="text-xl font-semibold text-gray-800">HR & Payroll Analytics</h3>
+                        <button onclick="refreshAnalytics()" class="px-3 py-1.5 rounded-md bg-indigo-600 text-white text-sm hover:bg-indigo-500 transition">Refresh</button>
+                    </div>
+                    <!-- Top KPI Cards -->
+                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8" id="analytics-kpi-cards">
+                        <div class="rounded-xl bg-white shadow p-5 flex flex-col gap-2 border border-gray-100">
+                            <div class="text-sm font-medium text-gray-500">Total Employees</div>
+                            <div class="text-2xl font-semibold text-gray-800" id="kpi-total-employees">0</div>
+                            <div class="text-xs text-gray-400" id="kpi-total-employees-sub">—</div>
+                        </div>
+                        <div class="rounded-xl bg-white shadow p-5 flex flex-col gap-2 border border-gray-100">
+                            <div class="text-sm font-medium text-gray-500">Active Employees</div>
+                            <div class="text-2xl font-semibold text-emerald-600" id="kpi-active-employees">0</div>
+                            <div class="text-xs text-gray-400" id="kpi-active-employees-sub">—</div>
+                        </div>
+                        <div class="rounded-xl bg-white shadow p-5 flex flex-col gap-2 border border-gray-100">
+                            <div class="text-sm font-medium text-gray-500">Departments</div>
+                            <div class="text-2xl font-semibold text-gray-800" id="kpi-departments">0</div>
+                            <div class="text-xs text-gray-400" id="kpi-departments-sub">Distinct</div>
+                        </div>
+                        <div class="rounded-xl bg-white shadow p-5 flex flex-col gap-2 border border-gray-100">
+                            <div class="text-sm font-medium text-gray-500">Monthly Payroll Cost</div>
+                            <div class="text-2xl font-semibold text-indigo-600" id="kpi-monthly-payroll">$0.00</div>
+                            <div class="text-xs text-gray-400" id="kpi-monthly-payroll-sub">Current Period</div>
+                        </div>
+                    </div>
+                    <!-- Charts Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                        <!-- Department Payroll Bar Chart -->
+                        <div class="rounded-2xl bg-white shadow border border-gray-100 p-5 flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-lg font-medium text-gray-700">Payroll Cost per Department</h4>
+                                <span class="text-xs text-gray-400" id="dept-chart-meta">Loading...</span>
+                            </div>
+                            <div class="relative h-72">
+                                <canvas id="deptPayrollChart"></canvas>
+                            </div>
+                        </div>
+                        <!-- Monthly Salary Trend Line Chart -->
+                        <div class="rounded-2xl bg-white shadow border border-gray-100 p-5 flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-lg font-medium text-gray-700">Monthly Salary Trend</h4>
+                                <span class="text-xs text-gray-400" id="trend-chart-meta">Loading...</span>
+                            </div>
+                            <div class="relative h-72">
+                                <canvas id="monthlyTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Raw Metrics Legacy (hidden, kept for backward compatibility) -->
+                    <div class="hidden" id="legacy-metrics">
+                        <p id="active-employees">0</p>
+                        <p id="average-salary">$0.00</p>
+                        <p id="monthly-payroll">$0.00</p>
+                        <p id="yearly-total">$0.00</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Employee Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="employee-modal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title-employee">Add Employee</h3>
+                <button class="modal-close" onclick="closeModal('employee')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="employee-form">
+                    <input type="hidden" id="employee-id">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="first-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="last-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="employee-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <input type="text" id="position" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="department" required>
+                            <option value="hr">Human Resources</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="sales">Sales</option>
+                            <option value="marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Base Salary</label>
+                        <input type="number" id="base-salary" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hire Date</label>
+                        <input type="date" id="hire-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="terminated">Terminated</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('employee')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEmployee()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payroll Rules Modal -->
+    <div id="rules-modal-overlay" class="modal-overlay hidden">
+        <div id="rules-modal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Payroll Rules</h3>
+                <button class="modal-close" onclick="closeModal('rules')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="rules-form">
+                    <input type="hidden" id="rules-id">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="rules-department" disabled>
+                            <option value="hr">Human Resources</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="sales">Sales</option>
+                            <option value="marketing">Marketing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Absence Penalty (%)</label>
+                        <input type="number" id="absence-penalty" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Performance Bonus (%)</label>
+                        <input type="number" id="performance-bonus" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Overtime Rate (per hour)</label>
+                        <input type="number" id="overtime-rate" step="0.01" min="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rules')">Cancel</button>
+                <button class="btn btn-primary" onclick="savePayrollRules()">Save Rules</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <!-- Extracted large inline script into dedicated module for maintainability -->
+    <script src="{% static 'js/hr_dashboard.js' %}"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // Analytics enhancement script
+        let deptChartInstance = null;
+        let trendChartInstance = null;
+
+        async function refreshAnalytics(){
+            try {
+                // Fetch employees + analytics endpoints for richer derived KPIs
+                const [empResp, analyticsResp] = await Promise.all([
+                    fetch(window.location.origin + '/api/employees', {credentials:'include'}).then(r=>r.json()).catch(()=>({})),
+                    fetch(window.location.origin + '/payroll/analytics/', {credentials:'include'}).then(r=>r.json()).catch(()=>({}))
+                ]);
+                const empList = Array.isArray(empResp)?empResp: (empResp.employees||empResp.data||empResp.results||[]);
+                const active = (analyticsResp.active_employees || analyticsResp.active || empList.filter(e=> (e.status||e.employment_status)==='active').length);
+                const departments = [...new Set(empList.map(e=> e.department).filter(Boolean))];
+                const totalEmployees = empList.length;
+                // Monthly payroll from analytics or sum of base salaries
+                const monthlyPayroll = analyticsResp.monthly_payroll || analyticsResp.monthly_total || empList.reduce((sum,e)=> sum + parseFloat(e.base_salary||0),0).toFixed(2);
+
+                document.getElementById('kpi-total-employees').textContent = totalEmployees;
+                document.getElementById('kpi-active-employees').textContent = active;
+                document.getElementById('kpi-departments').textContent = departments.length;
+                document.getElementById('kpi-monthly-payroll').textContent = '$' + (typeof monthlyPayroll === 'number' ? monthlyPayroll.toFixed(2) : monthlyPayroll);
+                document.getElementById('kpi-total-employees-sub').textContent = 'Loaded from API';
+                document.getElementById('kpi-active-employees-sub').textContent = ((active/Math.max(totalEmployees,1))*100).toFixed(0)+'% active';
+                document.getElementById('kpi-departments-sub').textContent = departments.join(', ') || 'None';
+                document.getElementById('kpi-monthly-payroll-sub').textContent = 'Est. gross base salaries';
+
+                // Build department payroll cost dataset (aggregate base salaries per department)
+                const deptMap = {};
+                empList.forEach(e=>{ const d = e.department||'Unknown'; deptMap[d] = (deptMap[d]||0) + parseFloat(e.base_salary||0); });
+                const deptLabels = Object.keys(deptMap);
+                const deptValues = deptLabels.map(k=> Number(deptMap[k].toFixed(2)) );
+                document.getElementById('dept-chart-meta').textContent = deptLabels.length + ' departments';
+
+                const ctxDept = document.getElementById('deptPayrollChart').getContext('2d');
+                if(deptChartInstance) deptChartInstance.destroy();
+                deptChartInstance = new Chart(ctxDept, {
+                    type: 'bar',
+                    data: {
+                        labels: deptLabels,
+                        datasets: [{
+                            label: 'Payroll ($)',
+                            data: deptValues,
+                            backgroundColor: 'rgba(99,102,241,0.7)',
+                            borderColor: 'rgba(79,70,229,1)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#374151' } },
+                            y: { ticks: { color: '#374151' }, beginAtZero: true }
+                        }
+                    }
+                });
+
+                // Monthly salary trend (create 12-month timeline from analytics or fallback synthetic)
+                const now = new Date();
+                const months = [...Array(12)].map((_,i)=>{
+                    const d = new Date(now.getFullYear(), now.getMonth()- (11-i), 1);
+                    return d.toLocaleString('default',{month:'short'});
+                });
+                // If analytics provides monthly series (e.g., analyticsResp.monthly_series) use it else synthesize flat line
+                let trendValues = [];
+                if(Array.isArray(analyticsResp.monthly_series) && analyticsResp.monthly_series.length){
+                    trendValues = analyticsResp.monthly_series.slice(-12).map(v=> Number(parseFloat(v).toFixed(2)));
+                } else {
+                    const avg = (deptValues.reduce((a,b)=>a+b,0)/Math.max(deptValues.length,1)) || 0;
+                    trendValues = months.map(()=> Number(avg.toFixed(2)) );
+                }
+                document.getElementById('trend-chart-meta').textContent = 'Last 12 months';
+                const ctxTrend = document.getElementById('monthlyTrendChart').getContext('2d');
+                if(trendChartInstance) trendChartInstance.destroy();
+                trendChartInstance = new Chart(ctxTrend, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Monthly Payroll ($)',
+                            data: trendValues,
+                            fill: false,
+                            tension: 0.35,
+                            borderColor: 'rgba(16,185,129,1)',
+                            backgroundColor: 'rgba(16,185,129,0.2)',
+                            pointRadius: 4,
+                            pointBackgroundColor: 'rgba(16,185,129,1)',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#374151' } },
+                            y: { ticks: { color: '#374151' }, beginAtZero: true }
+                        }
+                    }
+                });
+            } catch(err){
+                console.error('Analytics refresh failed', err);
+            }
+        }
+        // Auto-init when section first shown (observe mutation or poll)
+        const observer = new MutationObserver(()=>{
+            const sec = document.getElementById('employee-analytics-section');
+            if(sec && !sec.classList.contains('hidden')){ refreshAnalytics(); observer.disconnect(); }
+        });
+        document.addEventListener('DOMContentLoaded', ()=>{
+            observer.observe(document.body,{subtree:true, attributes:true, attributeFilter:['class']});
+        });
+        window.refreshAnalytics = refreshAnalytics;
+    </script>

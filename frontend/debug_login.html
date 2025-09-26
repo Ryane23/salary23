@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Login - Payroll Management System</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Override any potential pointer-events issues */
+        .form-input {
+            pointer-events: auto !important;
+            user-select: text !important;
+            cursor: text !important;
+        }
+        
+        /* Make sure inputs are clickable */
+        input[type="text"], input[type="password"] {
+            pointer-events: auto !important;
+            user-select: text !important;
+            cursor: text !important;
+            position: relative !important;
+            z-index: 999 !important;
+        }
+        
+        /* Debug styles to see if inputs are there */
+        .debug-input {
+            border: 2px solid red !important;
+            background-color: yellow !important;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <!-- Login Container -->
+    <div class="login-container">
+        <!-- Login Card -->
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7h20L12 2z"/>
+                        <path d="M17 21v-8H7v8"/>
+                    </svg>
+                    <span class="logo-text">PayrollPro</span>
+                </div>
+                <h1 class="login-title">Welcome Back</h1>
+                <p class="login-subtitle">Sign in to your account</p>
+            </div>
+
+            <!-- Debug Info -->
+            <div style="background: #f0f0f0; padding: 10px; margin-bottom: 20px; border-radius: 5px;">
+                <h3>Debug Mode Active</h3>
+                <p>Try typing in the fields below. They should have red borders and yellow backgrounds.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="login-form">
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input debug-input"
+                        placeholder="Type here to test..."
+                        autocomplete="username"
+                        value=""
+                    >
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input debug-input"
+                        placeholder="Type here to test..."
+                        autocomplete="current-password"
+                        value=""
+                    >
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" class="btn btn-primary btn-full" onclick="testLogin()">
+                    Test Login
+                </button>
+
+                <!-- Debug Output -->
+                <div id="debug-output" style="margin-top: 20px; padding: 10px; background: #e0e0e0; border-radius: 5px;">
+                    <strong>Debug Output:</strong>
+                    <div id="debug-text">Ready for testing...</div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const debugOutput = document.getElementById('debug-text');
+            
+            debugOutput.innerHTML = `
+                Username: "${username}"<br>
+                Password: "${password}"<br>
+                Length: ${username.length} / ${password.length}<br>
+                Status: ${username && password ? 'Both fields have content!' : 'Missing content'}
+            `;
+        }
+
+        // Test input functionality on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            
+            console.log('Debug page loaded');
+            console.log('Username input:', usernameInput);
+            console.log('Password input:', passwordInput);
+            
+            // Add event listeners to test if inputs are responsive
+            usernameInput.addEventListener('input', function() {
+                console.log('Username input detected:', this.value);
+            });
+            
+            passwordInput.addEventListener('input', function() {
+                console.log('Password input detected:', this.value);
+            });
+            
+            // Try to focus the first input automatically
+            setTimeout(() => {
+                usernameInput.focus();
+                console.log('Attempted to focus username field');
+            }, 500);
+        });
+    </script>
+</body>
+</html>

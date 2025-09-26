@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PayrollPro</title>
+    <link rel="stylesheet" href="/frontend/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Sidebar Header -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <svg class="sidebar-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7h20L12 2z"/>
+                        <path d="M17 21v-8H7v8"/>
+                        <path d="M2 7v12h20V7"/>
+                    </svg>
+                    <h2>PayrollPro</h2>
+                </div>
+            </div>
+
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar-nav">
+                <!-- Company Management -->
+                <div class="nav-group">
+                    <div class="nav-group-title">Company Management</div>
+                    <a href="#company-profile" class="nav-item active" data-section="company-profile">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        Company Profile
+                    </a>
+                    <a href="#bank-details" class="nav-item" data-section="bank-details">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                            <line x1="1" y1="10" x2="23" y2="10"/>
+                        </svg>
+                        Bank Details
+                    </a>
+                    <a href="#balance-management" class="nav-item" data-section="balance-management">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        Balance Management
+                    </a>
+                </div>
+
+                <!-- System Management -->
+                <div class="nav-group">
+                    <div class="nav-group-title">System</div>
+                    <a href="#system-overview" class="nav-item" data-section="system-overview">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        System Overview
+                    </a>
+                    <a href="#user-management" class="nav-item" data-section="user-management">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                        User Management
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <h1 class="topbar-title" id="page-title">Company Profile</h1>
+                </div>
+                
+                <div class="topbar-right">
+                    <!-- Company Balance Display -->
+                    <div class="balance-display">
+                        <span class="balance-label">Company Balance:</span>
+                        <span class="balance-amount" id="company-balance">$0.00</span>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="user-menu">
+                        <button class="user-btn" onclick="toggleUserMenu()">
+                            <div class="user-info">
+                                <div class="user-avatar" id="user-avatar">AD</div>
+                                <div class="user-details">
+                                    <div class="user-name" id="user-name">Loading...</div>
+                                    <div class="user-department" id="user-role">Loading...</div>
+                                </div>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <polyline points="6,9 12,15 18,9"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Company Profile Section -->
+                <section id="company-profile-section" class="content-section active">
+                    <div class="page-header">
+                        <h2 class="page-title">Company Profile</h2>
+                        <p class="page-subtitle">Manage your company's basic information and settings</p>
+                    </div>
+
+                    <!-- Company Information Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Company Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="company-form" class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Company Name *</label>
+                                    <input type="text" class="form-input" id="company-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" class="form-input" id="company-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Phone *</label>
+                                    <input type="tel" class="form-input" id="company-phone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tax ID</label>
+                                    <input type="text" class="form-input" id="tax-id">
+                                </div>
+                                <div class="form-group form-group-full">
+                                    <label class="form-label">Address *</label>
+                                    <textarea class="form-input" id="company-address" rows="3" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Registration Number</label>
+                                    <input type="text" class="form-input" id="registration-number">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Company Logo</label>
+                                    <input type="file" class="form-input" id="company-logo" accept="image/*">
+                                </div>
+                            </form>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="resetCompanyForm()">Reset</button>
+                                <button type="submit" class="btn btn-primary" onclick="saveCompanyProfile()">Save Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bank Details Section -->
+                <section id="bank-details-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Bank Details</h2>
+                        <p class="page-subtitle">Manage secure banking information for payroll processing</p>
+                    </div>
+
+                    <!-- Security Notice -->
+                    <div class="alert alert-info">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                        <div>
+                            <strong>Security Notice:</strong> Bank details are encrypted and only accessible to Admin users. This information is used for payroll disbursement and payment processing.
+                        </div>
+                    </div>
+
+                    <!-- Bank Details Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Banking Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="bank-form" class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Bank Name *</label>
+                                    <input type="text" class="form-input" id="bank-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Account Holder Name *</label>
+                                    <input type="text" class="form-input" id="account-holder-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Account Number *</label>
+                                    <input type="text" class="form-input" id="account-number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Routing Number *</label>
+                                    <input type="text" class="form-input" id="routing-number" maxlength="9" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">SWIFT Code</label>
+                                    <input type="text" class="form-input" id="swift-code" maxlength="11">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-input" id="bank-status">
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
+                            </form>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="resetBankForm()">Reset</button>
+                                <button type="submit" class="btn btn-primary" onclick="saveBankDetails()">Save Bank Details</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Bank Details Display -->
+                    <div class="card" id="current-bank-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Current Bank Account</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="bank-info">
+                                <div class="bank-item">
+                                    <span class="bank-label">Bank:</span>
+                                    <span class="bank-value" id="current-bank-name">Not set</span>
+                                </div>
+                                <div class="bank-item">
+                                    <span class="bank-label">Account:</span>
+                                    <span class="bank-value" id="current-account-masked">****</span>
+                                </div>
+                                <div class="bank-item">
+                                    <span class="bank-label">Status:</span>
+                                    <span class="bank-value" id="current-bank-status">
+                                        <span class="status-badge status-active">Active</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Balance Management Section -->
+                <section id="balance-management-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">Balance Management</h2>
+                        <p class="page-subtitle">Manage company balance for payroll operations</p>
+                    </div>
+
+                    <!-- Current Balance Display -->
+                    <div class="balance-overview-card">
+                        <div class="balance-main">
+                            <div class="balance-title">Current Balance</div>
+                            <div class="balance-amount-large" id="current-balance-display">$0.00</div>
+                        </div>
+                        <div class="balance-actions">
+                            <button class="btn btn-primary" onclick="showAddFundsModal()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="16"/>
+                                    <line x1="8" y1="12" x2="16" y2="12"/>
+                                </svg>
+                                Add Funds
+                            </button>
+                            <button class="btn btn-secondary" onclick="refreshBalance()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="23,4 23,10 17,10"/>
+                                    <polyline points="1,20 1,14 7,14"/>
+                                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64l1.27 1.27m-.01 10.18A9 9 0 0 0 18.36 18.36l-1.27-1.27"/>
+                                </svg>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Transactions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="transactions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Description</th>
+                                            <th>Amount</th>
+                                            <th>Balance After</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Transaction data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- System Overview Section -->
+                <section id="system-overview-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">System Overview</h2>
+                        <p class="page-subtitle">Monitor system health and key metrics</p>
+                    </div>
+
+                    <!-- System Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-value" id="total-users">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Total Employees</div>
+                            <div class="stat-value" id="total-employees">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Payroll Records</div>
+                            <div class="stat-value" id="total-payrolls">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Database Status</div>
+                            <div class="stat-value" id="db-status">Connected</div>
+                        </div>
+                    </div>
+
+                    <!-- System Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">System Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="system-actions">
+                                <button class="btn btn-secondary" onclick="testDatabaseConnection()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                                    </svg>
+                                    Test DB Connection
+                                </button>
+                                <button class="btn btn-secondary" onclick="refreshSystemStats()">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <polyline points="23,4 23,10 17,10"/>
+                                        <polyline points="1,20 1,14 7,14"/>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64l1.27 1.27m-.01 10.18A9 9 0 0 0 18.36 18.36l-1.27-1.27"/>
+                                    </svg>
+                                    Refresh Stats
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- User Management Section -->
+                <section id="user-management-section" class="content-section">
+                    <div class="page-header">
+                        <h2 class="page-title">User Management</h2>
+                        <p class="page-subtitle">Manage system users and their roles</p>
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">System Users</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Full Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Department</th>
+                                            <th>Status</th>
+                                            <th>Last Login</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Users data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Funds Modal -->
+    <div id="add-funds-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Funds to Company Balance</h3>
+                <button class="modal-close" onclick="closeAddFundsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-funds-form" class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Amount *</label>
+                        <input type="number" class="form-input" id="funds-amount" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-input" id="funds-description" rows="3" required placeholder="Describe the source of funds..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAddFundsModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" onclick="submitAddFunds()">Add Funds</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Menu Dropdown -->
+    <div id="user-dropdown" class="user-dropdown hidden">
+        <div class="user-dropdown-header">
+            <div class="user-info">
+                <div class="user-name" id="user-name">Administrator</div>
+                <div class="user-role" id="user-role">Admin</div>
+            </div>
+        </div>
+        <div class="user-dropdown-menu">
+            <a href="#" class="dropdown-item" onclick="logout()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16,17 21,12 16,7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Logout
+            </a>
+        </div>
+    </div>
+        </div>
+    </div>
+    <script src="/frontend/js/main.js"></script>
+    <script>
+        // Global state
+        let currentUser = null;
+        let companyData = null;
+        let bankData = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Dashboard initializing...');
+            
+            const token = localStorage.getItem('access_token');
+            const userData = localStorage.getItem('user_data');
+            
+            if (!token) {
+                console.log('No token found, redirecting to login');
+                
+                // Prevent redirect loops by tracking redirect attempts
+                const redirectCount = parseInt(sessionStorage.getItem('dashboardRedirectCount') || '0');
+                if (redirectCount > 3) {
+                    console.log('Too many redirects, clearing all storage and stopping');
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    alert('Authentication error. Please login manually.');
+                    return;
+                }
+                
+                sessionStorage.setItem('dashboardRedirectCount', (redirectCount + 1).toString());
+                
+                // Add delay to prevent rapid redirects
+                setTimeout(() => {
+                    window.location.href = '/login.html';
+                }, 500);
+                return;
+            }
+            
+            // Clear redirect counter on successful authentication
+            sessionStorage.removeItem('dashboardRedirectCount');
+
+            try {
+                // First try to use stored user data to avoid extra API call
+                if (userData) {
+                    try {
+                        currentUser = JSON.parse(userData);
+                        console.log('Using stored user data:', currentUser);
+                        
+                        if (currentUser.role !== 'admin') {
+                            alert('Access denied. Admin role required.');
+                            localStorage.clear();
+                            window.location.href = '/login.html';
+                            return;
+                        }
+                    } catch (e) {
+                        console.log('Invalid stored user data, fetching fresh data');
+                        currentUser = null;
+                    }
+                }
+                
+                // If no valid stored data, fetch from API
+                if (!currentUser) {
+                    console.log('Fetching user profile from API...');
+                    const profileResponse = await getCurrentUser();
+                    currentUser = profileResponse.user; // Note: API returns user inside data object
+                    
+                    if (currentUser.role !== 'admin') {
+                        alert('Access denied. Admin role required.');
+                        localStorage.clear();
+                        window.location.href = '/login.html';
+                        return;
+                    }
+                    
+                    // Update stored user data
+                    localStorage.setItem('user_data', JSON.stringify(currentUser));
+                }
+
+                console.log('User verified as admin, initializing dashboard...');
+                
+                // Initialize dashboard
+                await initializeDashboard();
+                setupEventListeners();
+                
+                console.log('Dashboard initialization complete');
+                
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                
+                // Clear potentially invalid tokens
+                localStorage.clear();
+                
+                // Only redirect if we're not already on login page
+                if (!window.location.pathname.includes('login.html')) {
+                    alert('Session expired. Please login again.');
+                    window.location.href = '/login.html';
+                }
+            }
+        });
+
+        // Initialize all dashboard data
+        async function initializeDashboard() {
+            try {
+                // Update user display
+                updateUserDisplay();
+                
+                // Load company data
+                await loadCompanyProfile();
+                
+                // Load bank details
+                await loadBankDetails();
+                
+                // Load system stats
+                await loadSystemStats();
+                
+                // Load users
+                await loadUsers();
+                
+                // Setup navigation
+                setupNavigation();
+                
+                console.log('Admin dashboard initialized successfully');
+            } catch (error) {
+                console.error('Error initializing dashboard:', error);
+                showNotification('Error loading dashboard data', 'error');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Sidebar toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', toggleSidebar);
+            }
+
+            // Form submissions
+            const companyForm = document.getElementById('company-form');
+            if (companyForm) {
+                companyForm.addEventListener('submit', handleCompanyFormSubmit);
+            }
+
+            const bankForm = document.getElementById('bank-form');
+            if (bankForm) {
+                bankForm.addEventListener('submit', handleBankFormSubmit);
+            }
+
+            const addFundsForm = document.getElementById('add-funds-form');
+            if (addFundsForm) {
+                addFundsForm.addEventListener('submit', handleAddFundsSubmit);
+            }
+
+            // Click outside to close dropdowns
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.user-menu')) {
+                    document.getElementById('user-dropdown').classList.add('hidden');
+                }
+            });
+        }
+
+        // Navigation handling
+        function setupNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active nav item
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const sectionName = this.getAttribute('data-section');
+                    showSection(sectionName);
+                });
+            });
+        }
+
+        // Show specific section
+        function showSection(sectionName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Show target section
+            const targetSection = document.getElementById(sectionName + '-section');
+            if (targetSection) {
+                targetSection.classList.add('active');
+                
+                // Update page title
+                const titles = {
+                    'company-profile': 'Company Profile',
+                    'bank-details': 'Bank Details',
+                    'balance-management': 'Balance Management',
+                    'system-overview': 'System Overview',
+                    'user-management': 'User Management'
+                };
+                
+                const pageTitle = document.getElementById('page-title');
+                if (pageTitle && titles[sectionName]) {
+                    pageTitle.textContent = titles[sectionName];
+                }
+            }
+        }
+
+        // Load company profile
+        async function loadCompanyProfile() {
+            try {
+                const response = await apiCall('/company/company/', 'GET');
+                if (response.success && response.data) {
+                    companyData = response.data;
+                    populateCompanyForm(companyData);
+                }
+            } catch (error) {
+                console.error('Error loading company profile:', error);
+                // Initialize with empty form if no company exists
+            }
+        }
+
+        // Populate company form
+        function populateCompanyForm(data) {
+            const fields = ['company-name', 'company-email', 'company-phone', 'tax-id', 
+                          'company-address', 'registration-number'];
+            
+            fields.forEach(fieldId => {
+                const element = document.getElementById(fieldId);
+                const fieldName = fieldId.replace('company-', '').replace('-', '_');
+                if (element && data[fieldName]) {
+                    element.value = data[fieldName];
+                }
+            });
+        }
+
+        // Save company profile
+        async function saveCompanyProfile() {
+            try {
+                const formData = {
+                    name: document.getElementById('company-name').value,
+                    email: document.getElementById('company-email').value,
+                    phone: document.getElementById('company-phone').value,
+                    tax_id: document.getElementById('tax-id').value,
+                    address: document.getElementById('company-address').value,
+                    registration_number: document.getElementById('registration-number').value
+                };
+
+                // Validate required fields
+                if (!formData.name || !formData.email || !formData.phone || !formData.address) {
+                    showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                const method = companyData ? 'PUT' : 'POST';
+                const response = await apiCall('/company/company/', method, formData);
+                
+                if (response.success) {
+                    companyData = response.data;
+                    showNotification('Company profile saved successfully', 'success');
+                } else {
+                    throw new Error(response.error || 'Failed to save company profile');
+                }
+            } catch (error) {
+                console.error('Error saving company profile:', error);
+                showNotification('Error saving company profile: ' + error.message, 'error');
+            }
+        }
+
+        // Reset company form
+        function resetCompanyForm() {
+            if (companyData) {
+                populateCompanyForm(companyData);
+            } else {
+                document.getElementById('company-form').reset();
+            }
+        }
+
+        // Load bank details
+        async function loadBankDetails() {
+            try {
+                const response = await apiCall('/company/bank-details/', 'GET');
+                if (response.success && response.data) {
+                    bankData = response.data;
+                    populateBankForm(bankData);
+                    updateCurrentBankDisplay(bankData);
+                }
+            } catch (error) {
+                console.error('Error loading bank details:', error);
+            }
+        }
+
+        // Populate bank form
+        function populateBankForm(data) {
+            const fields = ['bank-name', 'account-holder-name', 'account-number', 
+                          'routing-number', 'swift-code', 'bank-status'];
+            
+            fields.forEach(fieldId => {
+                const element = document.getElementById(fieldId);
+                const fieldName = fieldId.replace('bank-', '').replace('-', '_');
+                if (element && data[fieldName] !== undefined) {
+                    element.value = data[fieldName];
+                }
+            });
+        }
+
+        // Update current bank display
+        function updateCurrentBankDisplay(data) {
+            document.getElementById('current-bank-name').textContent = data.bank_name || 'Not set';
+            document.getElementById('current-account-masked').textContent = 
+                data.account_number ? '****' + data.account_number.slice(-4) : '****';
+            
+            const statusElement = document.getElementById('current-bank-status');
+            if (data.is_active) {
+                statusElement.innerHTML = '<span class="status-badge status-active">Active</span>';
+            } else {
+                statusElement.innerHTML = '<span class="status-badge status-inactive">Inactive</span>';
+            }
+        }
+
+        // Save bank details
+        async function saveBankDetails() {
+            try {
+                const formData = {
+                    bank_name: document.getElementById('bank-name').value,
+                    account_holder_name: document.getElementById('account-holder-name').value,
+                    account_number: document.getElementById('account-number').value,
+                    routing_number: document.getElementById('routing-number').value,
+                    swift_code: document.getElementById('swift-code').value,
+                    is_active: document.getElementById('bank-status').value === 'true'
+                };
+
+                // Validate required fields
+                if (!formData.bank_name || !formData.account_holder_name || 
+                    !formData.account_number || !formData.routing_number) {
+                    showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+
+                const method = bankData ? 'PUT' : 'POST';
+                const response = await apiCall('/company/bank-details/', method, formData);
+                
+                if (response.success) {
+                    bankData = response.data;
+                    updateCurrentBankDisplay(bankData);
+                    showNotification('Bank details saved successfully', 'success');
+                } else {
+                    throw new Error(response.error || 'Failed to save bank details');
+                }
+            } catch (error) {
+                console.error('Error saving bank details:', error);
+                showNotification('Error saving bank details: ' + error.message, 'error');
+            }
+        }
+
+        // Reset bank form
+        function resetBankForm() {
+            if (bankData) {
+                populateBankForm(bankData);
+            } else {
+                document.getElementById('bank-form').reset();
+            }
+        }
+
+        // Load system stats
+        async function loadSystemStats() {
+            try {
+                const response = await apiCall('/admin/system-stats/', 'GET');
+                if (response.success && response.data) {
+                    updateSystemStats(response.data);
+                }
+            } catch (error) {
+                console.error('Error loading system stats:', error);
+            }
+        }
+
+        // Update system stats display
+        function updateSystemStats(stats) {
+            document.getElementById('total-users').textContent = stats.total_users || 0;
+            document.getElementById('total-employees').textContent = stats.total_employees || 0;
+            document.getElementById('total-payrolls').textContent = stats.total_payrolls || 0;
+            document.getElementById('db-status').textContent = stats.db_connected ? 'Connected' : 'Disconnected';
+        }
+
+        // Refresh system stats
+        async function refreshSystemStats() {
+            await loadSystemStats();
+            showNotification('System statistics refreshed', 'success');
+        }
+
+        // Test database connection
+        async function testDatabaseConnection() {
+            try {
+                const response = await apiCall('/users/test-db/', 'GET');
+                if (response.success) {
+                    showNotification('Database connection successful', 'success');
+                } else {
+                    showNotification('Database connection failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error testing database:', error);
+                showNotification('Database connection test failed', 'error');
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            try {
+                const response = await apiCall('/users/', 'GET');
+                if (response.success && response.data) {
+                    populateUsersTable(response.data);
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        // Populate users table
+        function populateUsersTable(users) {
+            const tbody = document.querySelector('#users-table tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.first_name} ${user.last_name}</td>
+                    <td>${user.email}</td>
+                    <td><span class="role-badge role-${user.role}">${user.role.toUpperCase()}</span></td>
+                    <td>${user.department || 'N/A'}</td>
+                    <td><span class="status-badge ${user.is_active ? 'status-active' : 'status-inactive'}">
+                        ${user.is_active ? 'Active' : 'Inactive'}</span></td>
+                    <td>${user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Balance management functions
+        function showAddFundsModal() {
+            document.getElementById('add-funds-modal').classList.remove('hidden');
+        }
+
+        function closeAddFundsModal() {
+            document.getElementById('add-funds-modal').classList.add('hidden');
+            document.getElementById('add-funds-form').reset();
+        }
+
+        async function submitAddFunds() {
+            try {
+                const amount = parseFloat(document.getElementById('funds-amount').value);
+                const description = document.getElementById('funds-description').value;
+
+                if (!amount || amount <= 0) {
+                    showNotification('Please enter a valid amount', 'error');
+                    return;
+                }
+
+                if (!description.trim()) {
+                    showNotification('Please provide a description', 'error');
+                    return;
+                }
+
+                const response = await apiCall('/company/add-funds/', 'POST', {
+                    amount: amount,
+                    description: description
+                });
+
+                if (response.success) {
+                    closeAddFundsModal();
+                    await refreshBalance();
+                    showNotification('Funds added successfully', 'success');
+                } else {
+                    throw new Error(response.error || 'Failed to add funds');
+                }
+            } catch (error) {
+                console.error('Error adding funds:', error);
+                showNotification('Error adding funds: ' + error.message, 'error');
+            }
+        }
+
+        async function refreshBalance() {
+            try {
+                const response = await apiCall('/company/balance/', 'GET');
+                if (response.success && response.data) {
+                    const balance = response.data.balance;
+                    document.getElementById('company-balance').textContent = formatCurrency(balance);
+                    document.getElementById('current-balance-display').textContent = formatCurrency(balance);
+                }
+            } catch (error) {
+                console.error('Error refreshing balance:', error);
+            }
+        }
+
+        // UI helper functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleUserMenu() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                const userAvatar = document.getElementById('user-avatar');
+                const userName = document.getElementById('user-name');
+                const userRole = document.getElementById('user-role');
+                
+                if (userAvatar) {
+                    userAvatar.textContent = (currentUser.first_name?.[0] || '') + (currentUser.last_name?.[0] || '');
+                }
+                if (userName) {
+                    userName.textContent = `${currentUser.first_name} ${currentUser.last_name}`;
+                }
+                if (userRole) {
+                    userRole.textContent = currentUser.role.toUpperCase();
+                }
+            }
+        }
+
+        // Form submission handlers
+        async function handleCompanyFormSubmit(e) {
+            e.preventDefault();
+            await saveCompanyProfile();
+        }
+
+        async function handleBankFormSubmit(e) {
+            e.preventDefault();
+            await saveBankDetails();
+        }
+
+        async function handleAddFundsSubmit(e) {
+            e.preventDefault();
+            await submitAddFunds();
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user_role');
+            window.location.href = '/login.html';
+        }
+
+        // Helper function to format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount || 0);
+        }
+
+        // Load initial balance
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load balance after other initialization
+            setTimeout(refreshBalance, 1000);
+        });
+    </script>
+</body>
+</html>

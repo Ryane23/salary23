@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Payroll Management System</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fix for input field interaction issues */
+        .form-input {
+            pointer-events: auto !important;
+            user-select: text !important;
+            cursor: text !important;
+        }
+        
+        /* Ensure inputs are always clickable and typeable */
+        input[type="text"], input[type="password"] {
+            pointer-events: auto !important;
+            user-select: text !important;
+            cursor: text !important;
+            position: relative !important;
+            z-index: 999 !important;
+        }
+        
+        /* FIXED: Ensure SELECT dropdown is always clickable */
+        select, .form-select, select.form-input {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            z-index: 1000 !important;
+            user-select: none !important;
+            position: relative !important;
+        }
+        
+        /* Ensure buttons are always clickable */
+        button, .btn {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            z-index: 1000 !important;
+        }
+        
+        /* Override any loading states that might interfere with inputs only */
+        .login-form.loading .form-input,
+        .loading .form-input {
+            pointer-events: auto !important;
+        }
+        
+        /* FIXED: Override any loading states that might interfere with SELECT */
+        .login-form.loading .form-select,
+        .loading .form-select,
+        .login-form.loading select,
+        .loading select {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        
+        /* But keep loading state for buttons working properly */
+        .btn.loading {
+            pointer-events: none !important;
+        }
+        
+        /* ENHANCED: Style for select dropdown */
+        .form-select, select.form-input {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+            background-position: right 0.5rem center !important;
+            background-repeat: no-repeat !important;
+            background-size: 1.5em 1.5em !important;
+            padding-right: 2.5rem !important;
+            cursor: pointer !important;
+            position: relative !important;
+            z-index: 1001 !important;
+            background-color: white !important;
+        }
+        
+        .form-select:focus, select.form-input:focus {
+            outline: none !important;
+            border-color: #007cba !important;
+            box-shadow: 0 0 0 3px rgba(0, 124, 186, 0.1) !important;
+        }
+        
+        /* FIXED: Ensure dropdown options are visible and clickable */
+        .form-select option, select.form-input option {
+            background: white !important;
+            color: #333 !important;
+            padding: 8px !important;
+            pointer-events: auto !important;
+        }
+        
+        /* FIXED: Additional override for any conflicting styles */
+        #role {
+            pointer-events: auto !important;
+            cursor: pointer !important;
+            z-index: 1002 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <!-- Login Container -->
+    <div class="login-container">
+        <!-- Login Card -->
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7h20L12 2z"/>
+                        <path d="M17 21v-8H7v8"/>
+                    </svg>
+                    <span class="logo-text">PayrollPro</span>
+                </div>
+                <h1 class="login-title">Welcome Back</h1>
+                <p class="login-subtitle">Sign in to your payroll management account</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="login-form">
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input"
+                        placeholder="Enter your username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="password-input-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-input"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role Field -->
+                <div class="form-group">
+                    <label for="role" class="form-label">Login as</label>
+                    <select id="role" name="role" class="form-input" required>
+                        <option value="">Select your role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="hr">HR Manager</option>
+                        <option value="director">Director</option>
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+                    <span class="btn-text">Sign In</span>
+                    <svg class="btn-spinner hidden" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="4" opacity="0.25"/>
+                        <path fill="currentColor" d="M4 12a8 8 0 0 1 8-8V2.5A1.5 1.5 0 0 0 10.5 1S9 4 12 4s1.5-3 0-3A1.5 1.5 0 0 0 10.5 2.5V4a8 8 0 0 1 8 8h1.5A1.5 1.5 0 0 0 21 10.5S18 12 18 9s3 1.5 3 0a1.5 1.5 0 0 0-1.5-1.5H18a8 8 0 0 1-8 8v1.5A1.5 1.5 0 0 0 11.5 21s1.5-3-1.5-3-1.5 3 0 3a1.5 1.5 0 0 0 1.5-1.5V18a8 8 0 0 1-8-8H2.5A1.5 1.5 0 0 0 1 11.5s3-1.5 3 1.5-3-1.5-3 0a1.5 1.5 0 0 0 1.5 1.5H4z"/>
+                    </svg>
+                </button>
+
+                <!-- Error/Success Message -->
+                <div id="message" class="message hidden"></div>
+            </form>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>Don't have an account? <a href="signup.html" class="link">Sign Up</a></p>
+            </div>
+        </div>
+
+        <!-- Background Pattern -->
+        <div class="background-pattern">
+            <div class="pattern-dot"></div>
+            <div class="pattern-dot"></div>
+            <div class="pattern-dot"></div>
+            <div class="pattern-dot"></div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/js/main.js"></script>
+    <script>
+        /**
+         * Toggle password visibility
+         */
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.querySelector('.eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                `;
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                `;
+            }
+        }
+
+        /**
+         * Show message to user
+         */
+        function showMessage(text, type = 'error') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+        }
+
+        /**
+         * Set loading state for login button
+         */
+        function setLoading(loading) {
+            const btn = document.getElementById('login-btn');
+            const btnText = btn.querySelector('.btn-text');
+            const spinner = btn.querySelector('.btn-spinner');
+            
+            if (loading) {
+                btn.disabled = true;
+                btn.classList.add('loading');
+                btnText.textContent = 'Signing in...';
+                spinner.classList.remove('hidden');
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btnText.textContent = 'Sign In';
+                spinner.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Handle login form submission
+         */
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            // Basic validation
+            if (!username || !password) {
+                showMessage('Please enter both username and password', 'error');
+                return;
+            }
+            
+            if (!role) {
+                showMessage('Please select your role', 'error');
+                return;
+            }
+            
+            setLoading(true);
+            
+            try {
+                // Call login API
+                async function attemptLogin(paths){
+                    for(const p of paths){
+                        try {
+                            const resp = await fetch(p, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username, password, role}) });
+                            if(!resp.ok) { continue; }
+                            const jd = await resp.json();
+                            if(jd && (jd.success || jd.data)) return {resp, jd};
+                        } catch(e){ console.warn('Login attempt failed for', p, e); }
+                    }
+                    throw new Error('All login endpoints failed');
+                }
+                const {resp: response, jd: data} = await attemptLogin(['/users/login/','/api/users/login/']);
+
+                // Handle backend sending 200 with code 403
+                if (!response.ok || data.code === 403) {
+                    throw new Error(data.message || 'Login failed');
+                }
+                
+                // Store tokens and user data
+                localStorage.setItem('access_token', data.data.access);
+                localStorage.setItem('refresh_token', data.data.refresh);
+                localStorage.setItem('user_data', JSON.stringify(data.data.user));
+                
+                // Clear any redirect counters on successful login
+                sessionStorage.removeItem('loginRedirectCount');
+                sessionStorage.removeItem('dashboardRedirectCount');
+                
+                showMessage('Login successful! Redirecting...', 'success');
+                
+                // Redirect based on user role
+                const userRole = data.data.user.role;
+                const dashboardUrls = {
+                    'admin': '/dashboard_admin.html',
+                    'hr': '/dashboard_hr.html', 
+                    'director': '/dashboard_director.html'
+                };
+                
+                const redirectUrl = dashboardUrls[userRole] || '/index.html';
+                
+                console.log(`Redirecting ${userRole} user to: ${redirectUrl}`);
+                
+                // Use a shorter timeout and more reliable redirect
+                setTimeout(() => {
+                    try {
+                        window.location.replace(redirectUrl);
+                    } catch (redirectError) {
+                        console.error('Redirect failed, trying window.location.href:', redirectError);
+                        window.location.href = redirectUrl;
+                    }
+                }, 500);
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                // Handle specific error types
+                let errorMessage = 'Login failed. Please try again.';
+                
+                if (error && typeof error === 'object' && 'message' in error) {
+                    errorMessage = error.message;
+                } else if (typeof error === 'string') {
+                    errorMessage = error;
+                } else if (typeof error === 'object') {
+                    errorMessage = JSON.stringify(error);
+                }
+                
+                // Show error with appropriate styling
+                showMessage(errorMessage, 'error');
+                
+                // Clear form if role validation failed
+                if (errorMessage.includes('Access denied') || errorMessage.includes('cannot login as')) {
+                    document.getElementById('role').selectedIndex = 0;
+                }
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Check if already logged in with proper redirect loop prevention
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Login page loaded, checking authentication...');
+            console.log('Referrer:', document.referrer);
+            
+            // Check for redirect loop prevention
+            const redirectCount = parseInt(sessionStorage.getItem('loginRedirectCount') || '0');
+            if (redirectCount > 3) {
+                console.log('Too many login redirects, clearing storage and requiring manual login');
+                localStorage.clear();
+                sessionStorage.clear();
+                return;
+            }
+            
+            // Don't auto-redirect if user came from a dashboard (avoid redirect loop)
+            const referrer = document.referrer;
+            if (referrer && (referrer.includes('dashboard_') || referrer.includes('employees.html'))) {
+                console.log('User came from dashboard, not auto-redirecting to prevent loop');
+                sessionStorage.removeItem('loginRedirectCount'); // Reset counter
+                return;
+            }
+            
+            const token = localStorage.getItem('access_token');
+            const userData = localStorage.getItem('user_data');
+            
+            if (token && userData) {
+                try {
+                    const user = JSON.parse(userData);
+                    console.log('Valid session found, checking if it really works...');
+                    
+                    // Verify token is actually valid by making a quick API call
+                    fetch('/users/profile/', {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log('Token is valid, redirecting to dashboard for:', user.role);
+                            sessionStorage.setItem('loginRedirectCount', (redirectCount + 1).toString());
+                            
+                            // Add a small delay to prevent race conditions
+                            setTimeout(() => {
+                                switch (user.role) {
+                                    case 'admin':
+                                        window.location.href = '/dashboard_admin.html';
+                                        break;
+                                    case 'hr':
+                                        window.location.href = '/dashboard_hr.html';
+                                        break;
+                                    case 'director':
+                                        window.location.href = '/dashboard_director.html';
+                                        break;
+                                }
+                            }, 200);
+                } else {
+                    // Fallback to legacy /api/users/profile/
+                    fetch('/api/users/profile/', { headers:{'Authorization': `Bearer ${token}`} })
+                    .then(r2 => r2.ok ? r2.json().then(()=>{
+                        console.log('Legacy profile OK, redirecting');
+                        sessionStorage.setItem('loginRedirectCount', (redirectCount + 1).toString());
+                        setTimeout(()=>{ switch (user.role){case 'admin': window.location.href='/dashboard_admin.html'; break; case 'hr': window.location.href='/dashboard_hr.html'; break; case 'director': window.location.href='/dashboard_director.html'; break;} }, 200);
+                     }) : Promise.reject('Legacy profile failed'))
+                    .catch(()=>{
+                        console.log('Token invalid across all profile endpoints, clearing storage');
+                        localStorage.clear();
+                        sessionStorage.removeItem('loginRedirectCount');
+                    });
+                }
+                    })
+                    .catch(error => {
+                        console.log('Error verifying token:', error);
+                        localStorage.clear();
+                        sessionStorage.removeItem('loginRedirectCount');
+                    });
+                    
+                } catch (e) {
+                    console.log('Invalid user data, clearing storage');
+                    localStorage.clear();
+                    sessionStorage.removeItem('loginRedirectCount');
+                }
+            } else {
+                // No token, reset redirect counter
+                sessionStorage.removeItem('loginRedirectCount');
+            }
+        });
+    </script>
+</body>
+</html>
